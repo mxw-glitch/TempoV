@@ -62,6 +62,7 @@ const LISTEN_COUNTS_STORAGE_KEY = 'tempv2.listen-counts.v1';
 const ONLINE_ARTWORK_CACHE_KEY = 'tempv2.online-artwork.v3';
 const LYRICS_CACHE_KEY = 'tempv2.lyrics.v4';
 const VISUALIZER_BAR_COUNT = 32;
+const AUDIO_SYNC_INTERVAL_MS = 250;
 const ARTWORK_PALETTES = [
   { background: '#24344A', accent: '#7AB8C8', shade: '#5762A5' },
   { background: '#48333B', accent: '#E59C78', shade: '#AA596B' },
@@ -2226,12 +2227,12 @@ export default function App() {
     };
 
     publish();
-    const interval = setInterval(publish, 750);
+    const interval = setInterval(publish, AUDIO_SYNC_INTERVAL_MS);
     return () => {
       active = false;
       clearInterval(interval);
     };
-  }, [localSession, shareRole]);
+  }, [audioStatus.playing, localSession, shareRole]);
 
   useEffect(() => {
     if (shareRole !== 'guest' || !guestControlUrl) return;
@@ -2275,7 +2276,7 @@ export default function App() {
     };
 
     void synchronize();
-    const interval = setInterval(() => void synchronize(), 750);
+    const interval = setInterval(() => void synchronize(), AUDIO_SYNC_INTERVAL_MS);
     return () => {
       active = false;
       clearInterval(interval);
